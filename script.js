@@ -824,11 +824,11 @@
             <div class="compare-inputs">
               <div>
                 <label class="result-label">Attend</label>
-                <input type="number" min="0" value="${e.attend}" oninput="window._cmpUpdate(${e.idx}, 'attend', this.value)" />
+                <input type="number" min="0" value="${e.attend}" oninput="window._cmpUpdateDebounced(${e.idx}, 'attend', this.value)" onchange="window._cmpUpdate(${e.idx}, 'attend', this.value)" />
               </div>
               <div>
                 <label class="result-label">Miss</label>
-                <input type="number" min="0" value="${e.miss}" oninput="window._cmpUpdate(${e.idx}, 'miss', this.value)" />
+                <input type="number" min="0" value="${e.miss}" oninput="window._cmpUpdateDebounced(${e.idx}, 'miss', this.value)" onchange="window._cmpUpdate(${e.idx}, 'miss', this.value)" />
               </div>
             </div>
             <div class="kpi-value-row" style="margin:6px 0;">
@@ -872,7 +872,16 @@
     }
   }
 
+  let cmpDebounceTimer = null;
+  window._cmpUpdateDebounced = (idx, field, val) => {
+    clearTimeout(cmpDebounceTimer);
+    cmpDebounceTimer = setTimeout(() => {
+      window._cmpUpdate(idx, field, val);
+    }, 600);
+  };
+
   window._cmpUpdate = (idx, field, val) => {
+    clearTimeout(cmpDebounceTimer);
     const item = state.simulator.comparisons[idx];
     if (!item) return;
     if (field === 'name') item.name = val || `Scenario ${idx + 1}`;
@@ -1267,7 +1276,13 @@
   }
 
   function bindEvents() {
-    // Navigation pills
+    // Navigation pills & Brand Logo
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab(el.dataset.nav);
+      });
+    });
     document.querySelectorAll('.nav-pill').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
