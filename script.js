@@ -1802,13 +1802,25 @@
       return true;
     }
 
-    // Build 1-click Bookmarklet pointing back to this exact AttendWise URL
+    // Build 1-click Bookmarklet pointing back to this exact AttendLess URL
     function setupBookmarklet() {
       const link = document.getElementById('pwioiBookmarkletLink');
       if (!link) return;
       const targetUrl = window.location.href.split('#')[0].split('?')[0];
-      const bookmarkletCode = `(function(){try{var t=document.body.innerText||'';var u=${JSON.stringify(targetUrl)};var d=btoa(unescape(encodeURIComponent(t)));window.open(u+'#pwioi_text='+d,'_blank');}catch(e){alert('Open PWIOI attendance page first: '+e.message);}})();`;
-      link.href = 'javascript:' + bookmarkletCode;
+      const bookmarkletCode = `javascript:(function(){try{var t=document.body.innerText||'';var u=${JSON.stringify(targetUrl)};var d=btoa(unescape(encodeURIComponent(t)));window.open(u+'#pwioi_text='+d,'_blank');}catch(e){alert('Open PWIOI attendance page first: '+e.message);}})();`;
+      link.href = bookmarkletCode;
+
+      const copyBtn = document.getElementById('btnCopyBookmarklet');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(bookmarkletCode);
+            showToast('Bookmarklet code copied! Paste it into a bookmark URL on your phone.');
+          } catch {
+            prompt('Copy this bookmarklet code:', bookmarkletCode);
+          }
+        });
+      }
     }
     setupBookmarklet();
 
