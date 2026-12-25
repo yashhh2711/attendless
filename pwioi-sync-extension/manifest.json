@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AttendLess — PWIOI Auto Sync",
+  "version": "1.0.0",
+  "description": "One-click automatic attendance sync from app.pwioi.club to AttendLess without copy-pasting.",
+  "permissions": ["activeTab", "scripting", "tabs", "storage"],
+  "host_permissions": ["https://app.pwioi.club/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sync PWIOI to AttendWise"
+  }
+}
